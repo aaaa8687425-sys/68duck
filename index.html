@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="六八鴨頭">
+<title>六八東山鴨頭｜營運管理</title>
+<style>
+:root{--m800:#3d2a1a;--m700:#5c4028;--m400:#b8915f;--m300:#d4b48a;--m100:#f5ead8;--ac:#c4884a;--acl:#f0d9bc;--ok:#2e7d52;--warn:#b07d1c;--bad:#c0392b;--bg:#fdf8f3;--card:#fff9f2;--bdr:#e8d3b0;--tx:#3d2a1a;--mt:#9a7248;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,'PingFang TC',serif}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-size:14px;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.topbar{background:var(--m800);color:var(--m100);padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.brand{font-size:16px;font-weight:bold;letter-spacing:1px}
+.brand span{color:var(--m300);font-size:10px;display:block;font-weight:normal}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;padding-bottom:calc(65px + env(safe-area-inset-bottom))}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--m800);display:flex;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--m700);z-index:100}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 2px;cursor:pointer;color:var(--m400);font-size:9px;gap:2px;border:none;background:none;-webkit-appearance:none}
+.bn .ic{font-size:19px;line-height:1}
+.bn.active{color:var(--m100)}.bn.active .ic{color:var(--ac)}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.ct{font-size:11px;color:var(--mt);margin-bottom:9px;font-weight:bold;border-bottom:1px solid var(--bdr);padding-bottom:7px}
+.fg{margin-bottom:9px}
+.fl{font-size:11px;color:var(--mt);margin-bottom:3px;display:block}
+input,select{width:100%;padding:10px 11px;border:1px solid var(--bdr);border-radius:7px;font-size:15px;background:var(--bg);color:var(--tx);-webkit-appearance:none;appearance:none;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--ac)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239a7248' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.btn{padding:11px 16px;border-radius:7px;border:none;cursor:pointer;font-size:15px;font-family:inherit;font-weight:bold;width:100%;margin-top:6px;-webkit-appearance:none}
+.bp{background:var(--m800);color:var(--m100)}.bp:active{background:var(--m700)}
+.bd{background:#fde8e8;color:var(--bad);border:1px solid #f5c6c6;width:auto;padding:5px 10px;font-size:12px;margin-top:0;font-weight:normal}
+.bsm{padding:7px 14px;font-size:13px;width:auto;margin-top:0;font-weight:normal}
+.bo{background:transparent;border:1px solid var(--m800);color:var(--m800)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.st{background:var(--acl);border-radius:var(--r);padding:11px 8px;text-align:center}
+.st .v{font-size:18px;font-weight:bold;color:var(--m800)}.st .l{font-size:10px;color:var(--mt);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:320px}
+th{background:var(--m100);padding:7px 6px;text-align:left;color:var(--mt);font-weight:bold;font-size:11px;white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+.badge{display:inline-block;padding:2px 6px;border-radius:8px;font-size:10px;font-weight:bold}
+.bg2{background:#d4f1e0;color:var(--ok)}.bw2{background:#fef3cd;color:var(--warn)}.bb2{background:#fde8e8;color:var(--bad)}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.mc{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:9px 4px;cursor:pointer;text-align:center}
+.mc:active{border-color:var(--ac);background:var(--acl)}
+.mn{font-size:10px;color:var(--mt)}.mv{font-size:13px;font-weight:bold;color:var(--m800);margin-top:2px}.mp{font-size:9px;margin-top:2px}
+.sr{display:flex;gap:8px;margin-bottom:11px}.sr select{flex:1}
+.rb{height:9px;border-radius:5px;background:var(--m100);overflow:hidden;margin-top:3px}
+.rf{height:100%;border-radius:5px}
+.er{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.el{font-size:12px;color:var(--tx);min-width:72px;flex-shrink:0}
+.tabr{display:flex;border-bottom:2px solid var(--bdr);margin-bottom:11px}
+.tab{flex:1;text-align:center;padding:8px 2px;font-size:12px;cursor:pointer;color:var(--mt);border-bottom:2px solid transparent;margin-bottom:-2px}
+.tab.active{color:var(--m800);font-weight:bold;border-bottom:2px solid var(--m800)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.st2{font-size:14px;font-weight:bold;color:var(--m800)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.divhr{border:none;border-top:1px solid var(--bdr);margin:9px 0}
+.hint{font-size:10px;color:var(--mt);font-style:italic;margin-bottom:7px}
+.rs{display:flex;justify-content:space-between;align-items:center;font-size:12px;line-height:2.2}
+.vg{margin-bottom:11px}.vh{font-size:11px;font-weight:bold;color:var(--mt);padding:3px 0;border-bottom:1px dashed var(--bdr);margin-bottom:5px}
+.vr{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="topbar">
+  <div class="brand">六八東山鴨頭<span>營運管理系統</span></div>
+  <div style="font-size:10px;color:var(--m300)" id="today"></div>
+</div>
+
+<div class="content" id="maincontent">
+
+  <!-- 總覽 -->
+
+  <div id="p-ov" class="page active">
+    <div class="sr">
+      <select id="ov-y" onchange="rov()"></select>
+      <select id="ov-m" onchange="rov()"></select>
+    </div>
+    <div class="sg" id="ov-st"></div>
+    <div class="card">
+      <div class="ct">月份一覽（點擊查看明細）</div>
+      <div class="mg" id="ov-mg"></div>
+    </div>
+    <div class="card" id="ov-ds" style="display:none">
+      <div class="ct" id="ov-dt">每日明細</div>
+      <div class="tw"><table><thead><tr><th>日期</th><th>單號</th><th>營業額</th></tr></thead><tbody id="ov-db"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- 每日 -->
+
+  <div id="p-dy" class="page">
+    <div class="card">
+      <div class="ct">新增每日營業記錄</div>
+      <div class="fg"><label class="fl">日期</label><input type="date" id="d-dt"></div>
+      <div class="fg"><label class="fl">單號</label><input type="text" id="d-no" placeholder="如：D20240101"></div>
+      <div class="fg"><label class="fl">總營業額（元）</label><input type="number" id="d-rv" placeholder="輸入金額" inputmode="numeric"></div>
+      <button class="btn bp" onclick="addD()">＋ 新增記錄</button>
+    </div>
+    <div class="card">
+      <div class="sh">
+        <span class="st2">記錄列表</span>
+        <div style="display:flex;gap:5px">
+          <select id="df-y" onchange="rdl()" style="width:auto;font-size:12px;padding:5px 22px 5px 6px"></select>
+          <select id="df-m" onchange="rdl()" style="width:auto;font-size:12px;padding:5px 22px 5px 6px"></select>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr><th>日期</th><th>單號</th><th>營業額</th><th></th></tr></thead><tbody id="d-list"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- 進貨 -->
+
+  <div id="p-pu" class="page">
+    <div class="tabr">
+      <div class="tab active" id="pt-add" onclick="spt('add')">新增</div>
+      <div class="tab" id="pt-list" onclick="spt('list')">記錄</div>
+      <div class="tab" id="pt-vendor" onclick="spt('vendor')">廠商統計</div>
+    </div>
+    <div id="pu-add">
+      <div class="card">
+        <div class="ct">新增進貨記錄</div>
+        <div class="fg"><label class="fl">日期</label><input type="date" id="p-dt"></div>
+        <div class="fg"><label class="fl">類型</label><select id="p-tp"><option value="A">A 食材</option><option value="B">B 耗材</option></select></div>
+        <div class="fg"><label class="fl">廠商名稱</label><input type="text" id="p-vd" placeholder="輸入廠商名稱"></div>
+        <div class="fg"><label class="fl">品項快選</label>
+          <select id="p-sel" onchange="fpi()">
+            <option value="">選擇品項</option>
+            <optgroup label="A 食材">
+              <option>豬頭皮</option><option>鴨頭</option><option>豆腐</option><option>米血</option>
+              <option>甜不辣</option><option>海帶</option><option>筍豆乾</option><option>雞爪</option>
+              <option>滷包</option><option>油</option><option value="A其他">A 其他（自填）</option>
+            </optgroup>
+            <optgroup label="B 耗材">
+              <option>包裝袋</option><option>手套</option><option>免洗筷</option><option>保鮮膜</option>
+              <option>紙盒</option><option>標籤貼紙</option><option value="B其他">B 其他（自填）</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">品項名稱</label><input type="text" id="p-it" placeholder="或自行輸入品項名稱"></div>
+        <div class="fg"><label class="fl">金額（元）</label><input type="number" id="p-am" placeholder="輸入金額" inputmode="numeric"></div>
+        <button class="btn bp" onclick="addP()">＋ 新增進貨</button>
+      </div>
+    </div>
+    <div id="pu-list" style="display:none">
+      <div class="card">
+        <div class="sh">
+          <span class="st2">進貨記錄</span>
+          <div style="display:flex;gap:4px">
+            <select id="pf-y" onchange="rpl()" style="width:auto;font-size:11px;padding:4px 18px 4px 5px"></select>
+            <select id="pf-m" onchange="rpl()" style="width:auto;font-size:11px;padding:4px 18px 4px 5px"></select>
+            <select id="pf-t" onchange="rpl()" style="width:auto;font-size:11px;padding:4px 18px 4px 5px"><option value="">全部</option><option value="A">A</option><option value="B">B</option></select>
+          </div>
+        </div>
+        <div class="tw"><table><thead><tr><th>日期</th><th>類</th><th>廠商</th><th>品項</th><th>金額</th><th></th></tr></thead><tbody id="p-list"></tbody></table></div>
+      </div>
+    </div>
+    <div id="pu-vendor" style="display:none">
+      <div class="card">
+        <div class="ct">廠商進貨統計</div>
+        <div class="sr">
+          <select id="pv-y" onchange="rvs()"></select>
+          <select id="pv-m" onchange="rvs()"></select>
+        </div>
+        <div id="vs-ct"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人事 -->
+
+  <div id="p-st" class="page">
+    <div class="card">
+      <div class="ct">新增員工薪資</div>
+      <div class="fg"><label class="fl">月份</label><input type="month" id="s-mo"></div>
+      <div class="fg"><label class="fl">姓名</label><input type="text" id="s-nm" placeholder="員工姓名"></div>
+      <div class="g2">
+        <div class="fg"><label class="fl">時薪（元）</label><input type="number" id="s-rt" placeholder="時薪" inputmode="numeric"></div>
+        <div class="fg"><label class="fl">時數（小時）</label><input type="number" id="s-hr" placeholder="時數" inputmode="numeric"></div>
+      </div>
+      <button class="btn bp" onclick="addS()">＋ 新增</button>
+    </div>
+    <div class="card">
+      <div class="sh">
+        <span class="st2">薪資記錄</span>
+        <select id="sf-m" onchange="rs()" style="width:auto;font-size:12px;padding:5px 22px 5px 6px"></select>
+      </div>
+      <div class="tw"><table><thead><tr><th>姓名</th><th>時薪</th><th>時數</th><th>薪資</th><th></th></tr></thead><tbody id="s-list"></tbody></table></div>
+      <div style="text-align:right;padding-top:9px;font-weight:bold;color:var(--m800);font-size:14px" id="s-tot"></div>
+    </div>
+  </div>
+
+  <!-- 月結算 -->
+
+  <div id="p-mo" class="page">
+    <div class="sr">
+      <select id="mo-y" onchange="rmo()"></select>
+      <select id="mo-m" onchange="rmo()"></select>
+    </div>
+    <div class="sg" id="mo-st"></div>
+    <div class="card">
+      <div class="ct">支出項目（每月重新填寫）</div>
+      <div class="hint">＊換月後請重新填寫各項支出</div>
+      <div id="ex-it"></div>
+      <button class="btn bo bsm" style="margin-top:8px" onclick="addEI()">＋ 新增其他支出</button>
+      <hr class="divhr">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--mt)">總支出：<b id="ex-tot">$0</b></span>
+        <button class="btn bp bsm" onclick="saveEx()">儲存支出</button>
+      </div>
+    </div>
+    <div class="card"><div class="ct">本月損益結算</div><div id="mo-res"></div></div>
+    <div class="card"><div class="ct">成本佔比分析</div><div id="mo-rat"></div></div>
+  </div>
+
+  <!-- 報表 -->
+
+  <div id="p-rp" class="page">
+    <div class="tabr">
+      <div class="tab active" id="rt-m" onclick="srt('m')">月比較</div>
+      <div class="tab" id="rt-a" onclick="srt('a')">年比較</div>
+      <div class="tab" id="rt-c" onclick="srt('c')">年曆</div>
+    </div>
+    <div id="rp-m">
+      <div class="card">
+        <div class="ct">本期</div>
+        <div class="g2"><select id="r-y1" onchange="rr()"></select><select id="r-m1" onchange="rr()"></select></div>
+        <div id="r-d1" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="ct">對比期</div>
+        <div class="g2"><select id="r-y2" onchange="rr()"></select><select id="r-m2" onchange="rr()"></select></div>
+        <div id="r-d2" style="margin-top:8px"></div>
+      </div>
+      <div class="card" id="r-cmp"></div>
+    </div>
+    <div id="rp-a" style="display:none">
+      <div class="card">
+        <div class="g2" style="margin-bottom:9px">
+          <select id="r-ay1" onchange="ra()"></select>
+          <select id="r-ay2" onchange="ra()"></select>
+        </div>
+        <div class="tw" id="r-ac"></div>
+      </div>
+    </div>
+    <div id="rp-c" style="display:none">
+      <div class="card">
+        <div class="fg"><select id="r-cy" onchange="rc()"></select></div>
+        <div id="r-cc"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- content -->
+
+<div class="bnav">
+  <button class="bn active" id="bn-ov" onclick="sp('ov')"><span class="ic">📊</span><span>總覽</span></button>
+  <button class="bn" id="bn-dy" onclick="sp('dy')"><span class="ic">📝</span><span>每日</span></button>
+  <button class="bn" id="bn-pu" onclick="sp('pu')"><span class="ic">🛒</span><span>進貨</span></button>
+  <button class="bn" id="bn-st" onclick="sp('st')"><span class="ic">👥</span><span>人事</span></button>
+  <button class="bn" id="bn-mo" onclick="sp('mo')"><span class="ic">📅</span><span>月結算</span></button>
+  <button class="bn" id="bn-rp" onclick="sp('rp')"><span class="ic">📈</span><span>報表</span></button>
+</div>
+</div>
+
+<script>
+// ── 資料庫 ──
+var DB={daily:[],purchase:[],staff:[],expenses:{}};
+try{var s=localStorage.getItem('68dkv3');if(s)DB=JSON.parse(s);}catch(e){}
+function sv(){try{localStorage.setItem('68dkv3',JSON.stringify(DB));}catch(e){alert('儲存空間不足');}}
+
+// ── 工具函式 ──
+function td(){return new Date().toISOString().slice(0,10);}
+function ty(){return new Date().getFullYear();}
+function tm(){return new Date().getMonth()+1;}
+function tnm(){return ty()+'-'+String(tm()).padStart(2,'0');}
+document.getElementById('today').textContent=td();
+
+function gyrs(){var s=new Set([ty()]);DB.daily.forEach(function(r){s.add(+r.date.slice(0,4));});DB.purchase.forEach(function(r){s.add(+r.date.slice(0,4));});return Array.from(s).sort(function(a,b){return b-a;});}
+
+function pys(id,def){
+  var el=document.getElementById(id);if(!el)return;
+  var cur=el.value||(def||ty());el.innerHTML='';
+  gyrs().forEach(function(y){var o=document.createElement('option');o.value=y;o.textContent=y+'年';if(+y===+cur)o.selected=true;el.appendChild(o);});
+}
+function pms(id,all){
+  var el=document.getElementById(id);if(!el)return;
+  var cur=+el.value;el.innerHTML='';
+  if(all){var o=document.createElement('option');o.value=0;o.textContent='全年';el.appendChild(o);}
+  for(var m=1;m<=12;m++){var o2=document.createElement('option');o2.value=m;o2.textContent=m+'月';if(cur===m)o2.selected=true;el.appendChild(o2);}
+}
+
+// ── 頁面切換 ──
+var inits={ov:iov,dy:idy,pu:ipu,st:ist,mo:imo,rp:irp};
+function sp(p){
+  document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.bn').forEach(function(x){x.classList.remove('active');});
+  document.getElementById('p-'+p).classList.add('active');
+  document.getElementById('bn-'+p).classList.add('active');
+  document.getElementById('maincontent').scrollTop=0;
+  if(inits[p])inits[p]();
+}
+
+// ── 計算函式 ──
+function gmr(y,m){return DB.daily.filter(function(r){return r.date.slice(0,4)==y&&+r.date.slice(5,7)===m;}).reduce(function(s,r){return s+r.revenue;},0);}
+function gmp(y,m){return DB.purchase.filter(function(r){return r.date.slice(0,4)==y&&+r.date.slice(5,7)===m;}).reduce(function(s,r){return s+r.amount;},0);}
+function gms(y,m){var k=y+'-'+String(m).padStart(2,'0');return DB.staff.filter(function(r){return r.month===k;}).reduce(function(s,r){return s+r.rate*r.hours;},0);}
+function gme(y,m){var k=y+'-'+String(m).padStart(2,'0');return(DB.expenses[k]||[]).reduce(function(s,e){return s+(+e.amount||0);},0);}
+function gwd(y,m){return new Set(DB.daily.filter(function(r){return r.date.slice(0,4)==y&&+r.date.slice(5,7)===m;}).map(function(r){return r.date;})).size;}
+function gpr(y,m){return gmr(y,m)-gme(y,m);}
+
+// ── 總覽 ──
+function iov(){
+  pys('ov-y',ty());
+  var mo=document.getElementById('ov-m');var cur=+mo.value;
+  mo.innerHTML='<option value="0">全年總覽</option>';
+  for(var m=1;m<=12;m++){var o=document.createElement('option');o.value=m;o.textContent=m+'月';if(cur===m)o.selected=true;mo.appendChild(o);}
+  rov();
+}
+function rov(){
+  var y=document.getElementById('ov-y').value;var m=+document.getElementById('ov-m').value;
+  var st=document.getElementById('ov-st');
+  if(m===0){
+    var rev=0;for(var i=1;i<=12;i++)rev+=gmr(y,i);
+    var exp=0;for(var i=1;i<=12;i++)exp+=gme(y,i);
+    var pr=rev-exp;
+    st.innerHTML='<div class="st"><div class="v">$'+rev.toLocaleString()+'</div><div class="l">年度總營業額</div></div><div class="st"><div class="v" style="color:'+(pr>=0?'var(--ok)':'var(--bad)')+'">'+( pr>=0?'+':'')+pr.toLocaleString()+'</div><div class="l">年度損益</div></div>';
+  }else{
+    var rev=gmr(y,m),wd=gwd(y,m),exp=gme(y,m),pr=rev-exp;
+    st.innerHTML='<div class="st"><div class="v">$'+rev.toLocaleString()+'</div><div class="l">'+m+'月營業額</div></div><div class="st"><div class="v">'+wd+'</div><div class="l">工作天數</div></div><div class="st"><div class="v">$'+(wd>0?Math.round(rev/wd).toLocaleString():'0')+'</div><div class="l">日均營業額</div></div><div class="st"><div class="v" style="color:'+(pr>=0?'var(--ok)':'var(--bad)')+'">'+( pr>=0?'+':'')+pr.toLocaleString()+'</div><div class="l">實賺金額</div></div>';
+  }
+  var mg=document.getElementById('ov-mg');mg.innerHTML='';
+  for(var mo2=1;mo2<=12;mo2++){
+    (function(mo3){
+      var rev=gmr(y,mo3),pr=gpr(y,mo3);
+      var d=document.createElement('div');d.className='mc';
+      d.innerHTML='<div class="mn">'+mo3+'月</div><div class="mv">$'+rev.toLocaleString()+'</div><div class="mp '+(pr>=0?'pos':'neg')+'">'+(pr>=0?'▲':'▼')+'$'+Math.abs(pr).toLocaleString()+'</div>';
+      d.onclick=function(){document.getElementById('ov-m').value=mo3;rov();sdd(y,mo3);};
+      mg.appendChild(d);
+    })(mo2);
+  }
+  if(m>0){sdd(y,m);document.getElementById('ov-ds').style.display='block';}
+  else document.getElementById('ov-ds').style.display='none';
+}
+function sdd(y,m){
+  document.getElementById('ov-dt').textContent=y+'年'+m+'月每日明細';
+  var recs=DB.daily.filter(function(r){return r.date.slice(0,4)==y&&+r.date.slice(5,7)===m;}).sort(function(a,b){return a.date.localeCompare(b.date);});
+  document.getElementById('ov-db').innerHTML=recs.length?recs.map(function(r){return '<tr><td>'+r.date.slice(5)+'</td><td style="font-size:11px">'+r.order+'</td><td>$'+r.revenue.toLocaleString()+'</td></tr>';}).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--mt);padding:14px">本月無記錄</td></tr>';
+  document.getElementById('ov-ds').style.display='block';
+}
+
+// ── 每日 ──
+function idy(){if(!document.getElementById('d-dt').value)document.getElementById('d-dt').value=td();pys('df-y');pms('df-m',true);if(!+document.getElementById('df-m').value)document.getElementById('df-m').value=tm();rdl();}
+function addD(){
+  var date=document.getElementById('d-dt').value,order=document.getElementById('d-no').value.trim(),rev=+document.getElementById('d-rv').value;
+  if(!date||!order||!rev){alert('請填寫完整資料');return;}
+  DB.daily.push({date:date,order:order,revenue:rev,id:Date.now()});sv();
+  document.getElementById('d-no').value='';document.getElementById('d-rv').value='';
+  rdl();alert('✓ 已新增');
+}
+function rdl(){
+  pys('df-y');
+  var y=document.getElementById('df-y').value,m=+document.getElementById('df-m').value;
+  var recs=DB.daily.filter(function(r){return r.date.slice(0,4)==y;});
+  if(m>0)recs=recs.filter(function(r){return +r.date.slice(5,7)===m;});
+  recs.sort(function(a,b){return b.date.localeCompare(a.date);});
+  document.getElementById('d-list').innerHTML=recs.length?recs.map(function(r){return '<tr><td>'+r.date.slice(5)+'</td><td style="font-size:11px">'+r.order+'</td><td>$'+r.revenue.toLocaleString()+'</td><td><button class="btn bd" onclick="delD('+r.id+')">刪</button></td></tr>';}).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--mt);padding:14px">無記錄</td></tr>';
+}
+function delD(id){if(confirm('確定刪除？')){DB.daily=DB.daily.filter(function(r){return r.id!==id;});sv();rdl();}}
+
+// ── 進貨 ──
+function ipu(){
+  if(!document.getElementById('p-dt').value)document.getElementById('p-dt').value=td();
+  pys('pf-y');pms('pf-m',true);if(!+document.getElementById('pf-m').value)document.getElementById('pf-m').value=tm();
+  pys('pv-y');pms('pv-m',true);document.getElementById('pv-m').value=tm();
+  rpl();rvs();
+}
+function fpi(){
+  var s=document.getElementById('p-sel').value;
+  if(s&&s!=='A其他'&&s!=='B其他')document.getElementById('p-it').value=s;
+  else document.getElementById('p-it').value='';
+  if(s.indexOf('A')===0)document.getElementById('p-tp').value='A';
+  else if(s.indexOf('B')===0)document.getElementById('p-tp').value='B';
+}
+function addP(){
+  var date=document.getElementById('p-dt').value,type=document.getElementById('p-tp').value;
+  var vendor=document.getElementById('p-vd').value.trim(),item=document.getElementById('p-it').value.trim(),amount=+document.getElementById('p-am').value;
+  if(!date||!vendor||!item||!amount){alert('請填寫完整（含廠商名稱）');return;}
+  DB.purchase.push({date:date,type:type,vendor:vendor,item:item,amount:amount,id:Date.now()});sv();
+  document.getElementById('p-vd').value='';document.getElementById('p-it').value='';document.getElementById('p-am').value='';document.getElementById('p-sel').value='';
+  rpl();rvs();alert('✓ 已新增');
+}
+function spt(t){
+  ['add','list','vendor'].forEach(function(x){
+    document.getElementById('pu-'+x).style.display=x===t?'block':'none';
+    document.getElementById('pt-'+x).className='tab'+(x===t?' active':'');
+  });
+}
+function rpl(){
+  pys('pf-y');
+  var y=document.getElementById('pf-y').value,m=+document.getElementById('pf-m').value,tp=document.getElementById('pf-t').value;
+  var recs=DB.purchase.filter(function(r){return r.date.slice(0,4)==y;});
+  if(m>0)recs=recs.filter(function(r){return +r.date.slice(5,7)===m;});
+  if(tp)recs=recs.filter(function(r){return r.type===tp;});
+  recs.sort(function(a,b){return b.date.localeCompare(a.date);});
+  document.getElementById('p-list').innerHTML=recs.length?recs.map(function(r){return '<tr><td>'+r.date.slice(5)+'</td><td><span class="badge '+(r.type==='A'?'bg2':'bw2')+'">'+r.type+'</span></td><td style="font-size:11px">'+r.vendor+'</td><td>'+r.item+'</td><td>$'+r.amount.toLocaleString()+'</td><td><button class="btn bd" onclick="delP('+r.id+')">刪</button></td></tr>';}).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--mt);padding:14px">無記錄</td></tr>';
+}
+function delP(id){if(confirm('確定刪除？')){DB.purchase=DB.purchase.filter(function(r){return r.id!==id;});sv();rpl();rvs();}}
+function rvs(){
+  pys('pv-y');
+  var y=document.getElementById('pv-y').value,m=+document.getElementById('pv-m').value;
+  var recs=DB.purchase.filter(function(r){return r.date.slice(0,4)==y;});
+  if(m>0)recs=recs.filter(function(r){return +r.date.slice(5,7)===m;});
+  var aR=recs.filter(function(r){return r.type==='A';}),bR=recs.filter(function(r){return r.type==='B';});
+  function gbv(arr){var g={};arr.forEach(function(r){g[r.vendor||'未分類']=(g[r.vendor||'未分類']||0)+r.amount;});return g;}
+  var aG=gbv(aR),bG=gbv(bR);
+  var aT=aR.reduce(function(s,r){return s+r.amount;},0),bT=bR.reduce(function(s,r){return s+r.amount;},0);
+  var h='<div class="vg"><div class="vh" style="color:var(--ok)">A 食材廠商</div>';
+  if(!Object.keys(aG).length)h+='<div style="color:var(--mt);font-size:11px;padding:5px 0">無記錄</div>';
+  else Object.entries(aG).sort(function(a,b){return b[1]-a[1];}).forEach(function(e){h+='<div class="vr"><span>'+e[0]+'</span><span style="font-weight:bold">$'+e[1].toLocaleString()+'</span></div>';});
+  h+='<div class="vr" style="border-top:1px solid var(--bdr);margin-top:5px;padding-top:5px;font-weight:bold"><span>A食材合計</span><span style="color:var(--ok)">$'+aT.toLocaleString()+'</span></div></div>';
+  h+='<div class="vg"><div class="vh" style="color:var(--warn)">B 耗材廠商</div>';
+  if(!Object.keys(bG).length)h+='<div style="color:var(--mt);font-size:11px;padding:5px 0">無記錄</div>';
+  else Object.entries(bG).sort(function(a,b){return b[1]-a[1];}).forEach(function(e){h+='<div class="vr"><span>'+e[0]+'</span><span style="font-weight:bold">$'+e[1].toLocaleString()+'</span></div>';});
+  h+='<div class="vr" style="border-top:1px solid var(--bdr);margin-top:5px;padding-top:5px;font-weight:bold"><span>B耗材合計</span><span style="color:var(--warn)">$'+bT.toLocaleString()+'</span></div></div>';
+  h+='<div style="background:var(--acl);border-radius:8px;padding:12px;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:bold">A + B 總計</span><span style="font-size:18px;font-weight:bold;color:var(--m800)">$'+(aT+bT).toLocaleString()+'</span></div>';
+  document.getElementById('vs-ct').innerHTML=h;
+}
+
+// ── 人事 ──
+function ist(){if(!document.getElementById('s-mo').value)document.getElementById('s-mo').value=tnm();psm();rs();}
+function psm(){
+  var el=document.getElementById('sf-m'),cur=el.value;el.innerHTML='';
+  var ms=[],now=tnm();
+  if(!DB.staff.some(function(r){return r.month===now;}))ms.push(now);
+  DB.staff.forEach(function(r){if(ms.indexOf(r.month)<0)ms.push(r.month);});
+  if(!ms.length)ms.push(now);
+  ms.sort().reverse().forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m;if(m===cur)o.selected=true;el.appendChild(o);});
+}
+function addS(){
+  var nm=document.getElementById('s-nm').value.trim(),rt=+document.getElementById('s-rt').value,hr=+document.getElementById('s-hr').value,mo=document.getElementById('s-mo').value;
+  if(!nm||!rt||!hr||!mo){alert('請填寫完整');return;}
+  DB.staff.push({name:nm,rate:rt,hours:hr,month:mo,id:Date.now()});sv();
+  document.getElementById('s-nm').value='';document.getElementById('s-rt').value='';document.getElementById('s-hr').value='';
+  psm();rs();alert('✓ 已新增');
+}
+function rs(){
+  var mo=document.getElementById('sf-m').value;
+  var recs=DB.staff.filter(function(r){return r.month===mo;});
+  var tot=recs.reduce(function(s,r){return s+r.rate*r.hours;},0);
+  document.getElementById('s-list').innerHTML=recs.length?recs.map(function(r){return '<tr><td>'+r.name+'</td><td>$'+r.rate+'</td><td>'+r.hours+'h</td><td>$'+(r.rate*r.hours).toLocaleString()+'</td><td><button class="btn bd" onclick="delS('+r.id+')">刪</button></td></tr>';}).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--mt);padding:14px">無記錄</td></tr>';
+  document.getElementById('s-tot').textContent='薪資總額：$'+tot.toLocaleString();
+}
+function delS(id){if(confirm('確定刪除？')){DB.staff=DB.staff.filter(function(r){return r.id!==id;});sv();rs();}}
+
+// ── 月結算 ──
+var DEX=[{label:'人事薪資',key:'staff',auto:true},{label:'租金',key:'rent'},{label:'電信費',key:'tel'},{label:'台電電費',key:'elec'},{label:'水費',key:'water'}];
+function imo(){pys('mo-y',ty());pms('mo-m',false);document.getElementById('mo-m').value=tm();rmo();}
+function rmo(){
+  var y=document.getElementById('mo-y').value,m=+document.getElementById('mo-m').value;
+  var k=y+'-'+String(m).padStart(2,'0');
+  var rev=gmr(y,m),pu=gmp(y,m),wd=gwd(y,m),stt=gms(y,m);
+  var ex=DB.expenses[k]?JSON.parse(JSON.stringify(DB.expenses[k])):DEX.map(function(e){return Object.assign({},e,{amount:e.auto&&e.key==='staff'?stt:0});});
+  ex=ex.map(function(e){if(e.key==='staff'&&e.auto)e.amount=stt;return e;});
+  var ed=document.getElementById('ex-it');ed.innerHTML='';
+  ex.forEach(function(e,i){
+    var row=document.createElement('div');row.className='er';
+    if(e.auto&&e.key==='staff'){
+      row.innerHTML='<span class="el">'+e.label+'</span><span style="font-size:12px;color:var(--ok);flex:1">$'+e.amount.toLocaleString()+'（自動帶入）</span>';
+    }else{
+      var isCus=!DEX.some(function(d){return d.key===e.key;});
+      row.innerHTML='<span class="el">'+e.label+'</span><input type="number" inputmode="numeric" value="'+(e.amount||0)+'" style="flex:1;max-width:110px" oninput="uex(\''+k+'\','+i+',this.value)"><span style="font-size:12px;color:var(--mt)">元</span>'+(isCus?'<button class="btn bd" onclick="rex(\''+k+'\','+i+')">移除</button>':'');
+    }
+    ed.appendChild(row);
+  });
+  utot(ex);window._ex=ex;window._exk=k;
+  var tot=ex.reduce(function(s,e){return s+(+e.amount||0);},0),pr=rev-tot,avg=wd>0?Math.round(rev/wd):0;
+  document.getElementById('mo-st').innerHTML='<div class="st"><div class="v">$'+rev.toLocaleString()+'</div><div class="l">本月總營業額</div></div><div class="st"><div class="v">'+wd+'</div><div class="l">工作天數</div></div><div class="st"><div class="v">$'+avg.toLocaleString()+'</div><div class="l">日均營業額</div></div><div class="st"><div class="v" style="color:'+(pr>=0?'var(--ok)':'var(--bad)')+'">'+( pr>=0?'+':'')+pr.toLocaleString()+'</div><div class="l">實賺金額</div></div>';
+  var resH='<div style="font-size:12px;line-height:2.2"><div class="rs"><span>本月總營業額</span><span style="font-weight:bold">$'+rev.toLocaleString()+'</span></div>';
+  ex.forEach(function(e){resH+='<div class="rs" style="color:var(--mt)"><span>− '+e.label+'</span><span>$'+(+e.amount||0).toLocaleString()+'</span></div>';});
+  resH+='<hr class="divhr"><div class="rs" style="font-size:15px;font-weight:bold"><span>實賺金額</span><span style="color:'+(pr>=0?'var(--ok)':'var(--bad)')+'">'+( pr>=0?'+':'')+pr.toLocaleString()+'</span></div></div>';
+  document.getElementById('mo-res').innerHTML=resH;
+  var pr2=rev>0?Math.round(pu/rev*100):0,sr=rev>0?Math.round(stt/rev*100):0;
+  function bdg(r){return r<30?'<span class="badge bg2">優良</span>':r<45?'<span class="badge bw2">尚可</span>':'<span class="badge bb2">欠佳</span>';}
+  function col(r){return r<30?'var(--ok)':r<45?'var(--warn)':'var(--bad)';}
+  document.getElementById('mo-rat').innerHTML='<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>A+B 進貨佔比</span><span>'+pr2+'% '+bdg(pr2)+'</span></div><div class="rb"><div class="rf" style="width:'+Math.min(pr2,100)+'%;background:'+col(pr2)+'"></div></div></div><div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>人事佔比</span><span>'+sr+'% '+bdg(sr)+'</span></div><div class="rb"><div class="rf" style="width:'+Math.min(sr,100)+'%;background:'+col(sr)+'"></div></div></div><div style="margin-top:9px;font-size:10px;color:var(--mt)">＊&lt;30% 優良｜30–45% 尚可｜&gt;45% 欠佳</div>';
+}
+function uex(k,i,v){if(!DB.expenses[k])DB.expenses[k]=window._ex.map(function(e){return Object.assign({},e);});DB.expenses[k][i].amount=+v||0;window._ex[i].amount=+v||0;utot(window._ex);}
+function utot(ex){document.getElementById('ex-tot').textContent='$'+ex.reduce(function(s,e){return s+(+e.amount||0);},0).toLocaleString();}
+function addEI(){var l=prompt('請輸入支出項目名稱：');if(!l)return;var k=window._exk;if(!DB.expenses[k])DB.expenses[k]=window._ex.map(function(e){return Object.assign({},e);});DB.expenses[k].push({label:l,key:'c_'+Date.now(),amount:0});sv();rmo();}
+function rex(k,i){if(confirm('確定移除？')){DB.expenses[k].splice(i,1);sv();rmo();}}
+function saveEx(){var k=window._exk;DB.expenses[k]=window._ex.map(function(e){return Object.assign({},e);});sv();alert('✓ 支出已儲存');}
+
+// ── 報表 ──
+function irp(){
+  pys('r-y1');pms('r-m1',false);pys('r-y2');pms('r-m2',false);
+  document.getElementById('r-m1').value=tm();
+  document.getElementById('r-m2').value=tm()===1?12:tm()-1;
+  var yrs=gyrs();if(tm()===1&&yrs.length>1)document.getElementById('r-y2').value=yrs[1];
+  pys('r-ay1');pys('r-ay2');if(yrs.length>1)document.getElementById('r-ay2').value=yrs[1];
+  pys('r-cy');rr();ra();rc();
+}
+function srt(t){
+  ['m','a','c'].forEach(function(x){
+    document.getElementById('rp-'+x).style.display=x===t?'block':'none';
+    document.getElementById('rt-'+x).className='tab'+(x===t?' active':'');
+  });
+}
+function gms2(y,m){var rev=gmr(y,m),pu=gmp(y,m),ex=gme(y,m),wd=gwd(y,m);return{rev:rev,pu:pu,ex:ex,pr:rev-ex,wd:wd,avg:wd>0?Math.round(rev/wd):0};}
+function rdb(id,y,m){var d=gms2(y,m);document.getElementById(id).innerHTML='<div style="font-size:12px;line-height:2.2"><div class="rs"><span>營業額</span><span style="font-weight:bold">$'+d.rev.toLocaleString()+'</span></div><div class="rs" style="color:var(--mt)"><span>進貨支出</span><span>$'+d.pu.toLocaleString()+'</span></div><div class="rs" style="color:var(--mt)"><span>其他支出</span><span>$'+d.ex.toLocaleString()+'</span></div><div class="rs"><span>工作天數</span><span>'+d.wd+' 天</span></div><div class="rs"><span>日均</span><span>$'+d.avg.toLocaleString()+'</span></div><hr class="divhr"><div class="rs" style="font-weight:bold"><span>實賺</span><span style="color:'+(d.pr>=0?'var(--ok)':'var(--bad)')+'">'+( d.pr>=0?'+':'')+d.pr.toLocaleString()+'</span></div></div>';}
+function rr(){var y1=document.getElementById('r-y1').value,m1=+document.getElementById('r-m1').value,y2=document.getElementById('r-y2').value,m2=+document.getElementById('r-m2').value;rdb('r-d1',y1,m1);rdb('r-d2',y2,m2);var d1=gms2(y1,m1),d2=gms2(y2,m2);var g=d2.rev>0?Math.round((d1.rev-d2.rev)/d2.rev*100):0;document.getElementById('r-cmp').innerHTML='<div class="ct">比較結果</div><div style="text-align:center;padding:12px"><div style="font-size:32px;font-weight:bold;color:'+(g>=0?'var(--ok)':'var(--bad)')+'">'+( g>=0?'▲':'▼')+Math.abs(g)+'%</div><div style="font-size:12px;color:var(--mt);margin-top:5px">營業額'+(g>=0?'成長':'下降')+' $'+Math.abs(d1.rev-d2.rev).toLocaleString()+'</div></div>';}
+function ra(){
+  var y1=document.getElementById('r-ay1').value,y2=document.getElementById('r-ay2').value;
+  var h='<table><thead><tr><th>月</th><th>'+y1+'年</th><th>'+y2+'年</th><th>成長</th></tr></thead><tbody>';
+  var t1=0,t2=0;
+  for(var m=1;m<=12;m++){var r1=gmr(y1,m),r2=gmr(y2,m),g=r2>0?Math.round((r1-r2)/r2*100):0;h+='<tr><td>'+m+'月</td><td>$'+r1.toLocaleString()+'</td><td>$'+r2.toLocaleString()+'</td><td style="color:'+(g>=0?'var(--ok)':'var(--bad)')+';font-weight:bold">'+( g>=0?'+':'')+g+'%</td></tr>';t1+=r1;t2+=r2;}
+  var tg=t2>0?Math.round((t1-t2)/t2*100):0;
+  h+='<tr style="font-weight:bold;background:var(--m100)"><td>全年</td><td>$'+t1.toLocaleString()+'</td><td>$'+t2.toLocaleString()+'</td><td style="color:'+(tg>=0?'var(--ok)':'var(--bad)')+'">'+( tg>=0?'+':'')+tg+'%</td></tr></tbody></table>';
+  document.getElementById('r-ac').innerHTML=h;
+}
+function rc(){
+  var y=document.getElementById('r-cy').value;
+  var h='<div class="mg">';
+  for(var m=1;m<=12;m++){var rev=gmr(y,m),pr=gpr(y,m);h+='<div class="mc"><div class="mn">'+m+'月</div><div class="mv">$'+rev.toLocaleString()+'</div><div class="mp '+(pr>=0?'pos':'neg')+'">'+( pr>=0?'實賺':'虧損')+'<br>$'+Math.abs(pr).toLocaleString()+'</div></div>';}
+  h+='</div>';document.getElementById('r-cc').innerHTML=h;
+}
+
+// ── 啟動 ──
+iov();
+</script>
+
+</body>
+</html>
