@@ -313,7 +313,8 @@ function gmp(y,m){return DB.purchase.filter(function(r){return r.date.slice(0,4)
 function gms(y,m){var k=y+'-'+String(m).padStart(2,'0');return DB.staff.filter(function(r){return r.month===k;}).reduce(function(s,r){return s+r.rate*r.hours;},0);}
 function gme(y,m){var k=y+'-'+String(m).padStart(2,'0');return(DB.expenses[k]||[]).reduce(function(s,e){return s+(+e.amount||0);},0);}
 function gwd(y,m){return new Set(DB.daily.filter(function(r){return r.date.slice(0,4)==y&&+r.date.slice(5,7)===m;}).map(function(r){return r.date;})).size;}
-function gpr(y,m){return gmr(y,m)-gme(y,m);}
+// 實賺 = 營業額 − 進貨 − 其他支出（月結算填寫項目）
+function gpr(y,m){return gmr(y,m)-gmp(y,m)-gme(y,m);}
 
 // ── 總覽 ──
 function iov(){
@@ -329,10 +330,11 @@ function rov(){
   if(m===0){
     var rev=0;for(var i=1;i<=12;i++)rev+=gmr(y,i);
     var exp=0;for(var i=1;i<=12;i++)exp+=gme(y,i);
-    var pr=rev-exp;
+    var pu=0;for(var i=1;i<=12;i++)pu+=gmp(y,i);
+    var pr=rev-pu-exp;
     st.innerHTML='<div class="st"><div class="v">$'+rev.toLocaleString()+'</div><div class="l">年度總營業額</div></div><div class="st"><div class="v" style="color:'+(pr>=0?'var(--ok)':'var(--bad)')+'">'+( pr>=0?'+':'')+pr.toLocaleString()+'</div><div class="l">年度損益</div></div>';
   }else{
-    var rev=gmr(y,m),wd=gwd(y,m),exp=gme(y,m),pr=rev-exp;
+    var rev=gmr(y,m),wd=gwd(y,m),pu=gmp(y,m),exp=gme(y,m),pr=rev-pu-exp;
     st.innerHTML='<div class="st"><div class="v">$'+rev.toLocaleString()+'</div><div class="l">'+m+'月營業額</div></div><div class="st"><div class="v">'+wd+'</div><div class="l">工作天數</div></div><div class="st"><div class="v">$'+(wd>0?Math.round(rev/wd).toLocaleString():'0')+'</div><div class="l">日均營業額</div></div><div class="st"><div class="v" style="color:'+(pr>=0?'var(--ok)':'var(--bad)')+'">'+( pr>=0?'+':'')+pr.toLocaleString()+'</div><div class="l">實賺金額</div></div>';
   }
   var mg=document.getElementById('ov-mg');mg.innerHTML='';
@@ -480,9 +482,10 @@ function rmo(){
     ed.appendChild(row);
   });
   utot(ex);window._ex=ex;window._exk=k;
-  var tot=ex.reduce(function(s,e){return s+(+e.amount||0);},0),pr=rev-tot,avg=wd>0?Math.round(rev/wd):0;
+  var tot=ex.reduce(function(s,e){return s+(+e.amount||0);},0),pr=rev-pu-tot,avg=wd>0?Math.round(rev/wd):0;
   document.getElementById('mo-st').innerHTML='<div class="st"><div class="v">$'+rev.toLocaleString()+'</div><div class="l">本月總營業額</div></div><div class="st"><div class="v">'+wd+'</div><div class="l">工作天數</div></div><div class="st"><div class="v">$'+avg.toLocaleString()+'</div><div class="l">日均營業額</div></div><div class="st"><div class="v" style="color:'+(pr>=0?'var(--ok)':'var(--bad)')+'">'+( pr>=0?'+':'')+pr.toLocaleString()+'</div><div class="l">實賺金額</div></div>';
   var resH='<div style="font-size:12px;line-height:2.2"><div class="rs"><span>本月總營業額</span><span style="font-weight:bold">$'+rev.toLocaleString()+'</span></div>';
+  resH+='<div class="rs" style="color:var(--mt)"><span>− A+B 進貨支出</span><span>$'+pu.toLocaleString()+'</span></div>';
   ex.forEach(function(e){resH+='<div class="rs" style="color:var(--mt)"><span>− '+e.label+'</span><span>$'+(+e.amount||0).toLocaleString()+'</span></div>';});
   resH+='<hr class="divhr"><div class="rs" style="font-size:15px;font-weight:bold"><span>實賺金額</span><span style="color:'+(pr>=0?'var(--ok)':'var(--bad)')+'">'+( pr>=0?'+':'')+pr.toLocaleString()+'</span></div></div>';
   document.getElementById('mo-res').innerHTML=resH;
@@ -512,7 +515,7 @@ function srt(t){
     document.getElementById('rt-'+x).className='tab'+(x===t?' active':'');
   });
 }
-function gms2(y,m){var rev=gmr(y,m),pu=gmp(y,m),ex=gme(y,m),wd=gwd(y,m);return{rev:rev,pu:pu,ex:ex,pr:rev-ex,wd:wd,avg:wd>0?Math.round(rev/wd):0};}
+function gms2(y,m){var rev=gmr(y,m),pu=gmp(y,m),ex=gme(y,m),wd=gwd(y,m);return{rev:rev,pu:pu,ex:ex,pr:rev-pu-ex,wd:wd,avg:wd>0?Math.round(rev/wd):0};}
 function rdb(id,y,m){var d=gms2(y,m);document.getElementById(id).innerHTML='<div style="font-size:12px;line-height:2.2"><div class="rs"><span>營業額</span><span style="font-weight:bold">$'+d.rev.toLocaleString()+'</span></div><div class="rs" style="color:var(--mt)"><span>進貨支出</span><span>$'+d.pu.toLocaleString()+'</span></div><div class="rs" style="color:var(--mt)"><span>其他支出</span><span>$'+d.ex.toLocaleString()+'</span></div><div class="rs"><span>工作天數</span><span>'+d.wd+' 天</span></div><div class="rs"><span>日均</span><span>$'+d.avg.toLocaleString()+'</span></div><hr class="divhr"><div class="rs" style="font-weight:bold"><span>實賺</span><span style="color:'+(d.pr>=0?'var(--ok)':'var(--bad)')+'">'+( d.pr>=0?'+':'')+d.pr.toLocaleString()+'</span></div></div>';}
 function rr(){var y1=document.getElementById('r-y1').value,m1=+document.getElementById('r-m1').value,y2=document.getElementById('r-y2').value,m2=+document.getElementById('r-m2').value;rdb('r-d1',y1,m1);rdb('r-d2',y2,m2);var d1=gms2(y1,m1),d2=gms2(y2,m2);var g=d2.rev>0?Math.round((d1.rev-d2.rev)/d2.rev*100):0;document.getElementById('r-cmp').innerHTML='<div class="ct">比較結果</div><div style="text-align:center;padding:12px"><div style="font-size:32px;font-weight:bold;color:'+(g>=0?'var(--ok)':'var(--bad)')+'">'+( g>=0?'▲':'▼')+Math.abs(g)+'%</div><div style="font-size:12px;color:var(--mt);margin-top:5px">營業額'+(g>=0?'成長':'下降')+' $'+Math.abs(d1.rev-d2.rev).toLocaleString()+'</div></div>';}
 function ra(){
